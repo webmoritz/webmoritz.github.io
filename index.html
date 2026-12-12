@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ÉcoMission – Accueil</title>
+<!--
+  ÉcoMission – animation d'accueil (prototype)
+  Fichier autonome : HTML + CSS + JavaScript, illustrations SVG originales, aucune ressource externe.
+
+  INTÉGRATION DANS WIX
+  1. Éditeur Wix > Ajouter > Intégrer du code > « Intégrer HTML » (élément HTML iFrame).
+  2. Choisir « Code », coller TOUT ce fichier, puis régler la taille de l'élément
+     (conseil : 980 x 650 px sur ordinateur ; dans l'éditeur mobile, environ 320 x 820 px).
+  3. Remplir les adresses des pages dans l'objet CONFIG ci-dessous (section <script>).
+
+  SI LES PORTES N'OUVRENT PAS LA PAGE WIX (navigation bloquée par l'iFrame) :
+  - solution simple : mettre CONFIG.ouvrirDans = "_blank" (nouvel onglet) ;
+  - solution propre : mettre CONFIG.navigation = "velo", activer le Mode Dev de Wix
+    et coller ce code dans le code de la page d'accueil (remplacer #html1 par l'ID de l'élément) :
+
+      import wixLocationFrontend from 'wix-location-frontend';
+      $w.onReady(() => {
+        $w('#html1').onMessage((event) => {
+          if (event.data && event.data.type === 'ecomission-nav') {
+            wixLocationFrontend.to(event.data.url);
+          }
+        });
+      });
+-->
+<style>
+  :root{
+    --ciel:#e3f4ff; --sol:#f4ead7; --encre:#1f2d3d; --doux:#5b6b7c;
+    --a2:#1f6fd1; --b1:#2e9e4f;
+    --police:"Trebuchet MS","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:var(--police); color:var(--encre);
+    background:linear-gradient(180deg,var(--ciel) 0%,#f3fbff 62%,var(--sol) 62%,#efe1c6 100%);
+    overflow-x:hidden;
+  }
+  #app{max-width:1000px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:10px 16px 16px}
+
+  /* Barre du haut */
+  .barre{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+  .logo{font-weight:900;font-size:1.45rem;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+  .logo svg{width:28px;height:28px}
+  .logo b{color:var(--b1)}
+  .outils{display:flex;gap:8px;align-items:center}
+  .badge{display:none;white-space:nowrap;padding:4px 12px;border-radius:999px;color:#fff;font-weight:800;font-size:.9rem}
+  .badge.visible{display:inline-block}
+  .btn-retour{white-space:nowrap;
+    font:inherit;font-weight:700;border:2px solid var(--encre);background:#fff;border-radius:999px;
+    padding:5px 14px;cursor:pointer;visibility:hidden
+  }
+  .btn-retour.visible{visibility:visible}
+
+  /* Écrans */
+  .ecran{display:none;flex:1;flex-direction:column;align-items:center;text-align:center;animation:entree .45s ease both}
+  .ecran.actif{display:flex}
+  @keyframes entree{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(1.3rem,3.2vw,2rem);margin:6px 0 2px}
+  h1:focus{outline:none}
+  .consigne{margin:0 0 10px;color:var(--doux);font-size:clamp(.95rem,2.2vw,1.15rem)}
+
+  button{font:inherit;color:inherit}
+  button:focus-visible{outline:4px solid #ffb703;outline-offset:4px;border-radius:12px}
+
+  /* Écran 1 : choix du personnage */
+  .choix-perso{display:flex;gap:clamp(16px,6vw,70px);justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .champ-prenom{display:flex;align-items:center;gap:10px;margin:0 0 6px;flex-wrap:wrap;justify-content:center}
+  .champ-prenom label{font-weight:800}
+  .champ-prenom input{
+    font:inherit;font-size:1.05rem;padding:8px 14px;border:3px solid #cfe3d6;border-radius:999px;width:min(240px,70vw);
+    text-align:center;background:#fff;outline:none
+  }
+  .champ-prenom input:focus{border-color:var(--b1)}
+  .prenom-tag{display:inline-block;margin-top:4px;background:#fff;border:2px solid var(--encre);border-radius:8px;padding:1px 10px;font-weight:800;font-size:.95rem}
+  .prenom-tag:empty{display:none}
+  .carte-perso{
+    background:#fff;border:3px solid transparent;border-radius:22px;padding:12px 18px 10px;cursor:pointer;
+    box-shadow:0 6px 18px rgba(31,45,61,.12);transition:transform .2s,border-color .2s
+  }
+  .carte-perso:hover{transform:translateY(-6px) rotate(-1deg);border-color:var(--b1)}
+  .carte-perso svg{width:clamp(110px,18vw,160px);height:auto;display:block}
+  .carte-perso span{display:block;font-weight:800;font-size:1.1rem;margin-top:4px}
+
+  /* Scène commune */
+  .scene{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,4vw,48px);width:100%;flex:1;max-height:520px;margin:auto 0}
+  .heros{flex:0 0 auto}
+  .heros svg{width:clamp(95px,15vw,150px);height:auto;display:block}
+  .heros.saute svg{animation:saut .7s ease}
+  @keyframes saut{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px)}70%{transform:translateY(4px)}}
+
+  /* Écran 2 : table et casquettes */
+  .table-zone{display:flex;flex-direction:column;align-items:center}
+  .casquettes{display:flex;gap:clamp(14px,5vw,50px);align-items:flex-end;position:relative;z-index:2;margin-bottom:-6px}
+  .casquette{background:none;border:0;cursor:pointer;padding:4px 6px;transition:transform .2s}
+  .casquette svg{width:clamp(96px,15vw,138px);height:auto;display:block;filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}
+  .casquette:hover{transform:translateY(-8px) rotate(-4deg)}
+  .casquette.prise{animation:envol .6s ease forwards}
+  @keyframes envol{to{transform:translate(-140px,-120px) scale(.4);opacity:0}}
+  .etiquette{display:block;font-weight:800;margin-top:2px;font-size:.95rem}
+  .plateau{width:clamp(260px,46vw,440px);height:22px;background:#b07a4a;border-radius:10px;box-shadow:inset 0 -6px 0 #8c5c33}
+  .pieds{width:clamp(220px,40vw,380px);display:flex;justify-content:space-between}
+  .pieds i{display:block;width:16px;height:clamp(60px,11vw,100px);background:#8c5c33;border-radius:0 0 6px 6px}
+
+  /* Écran 3 : portes */
+  .portes{display:flex;gap:clamp(8px,2.6vw,30px);justify-content:center;align-items:flex-start}
+  .bloc-porte{display:flex;flex-direction:column;align-items:center;width:clamp(96px,22vw,210px)}
+  .porte{
+    position:relative;width:100%;aspect-ratio:3/5;border:0;padding:0;cursor:pointer;
+    background:var(--c-fonce);border-radius:999px 999px 8px 8px / 46% 46% 8px 8px;
+    padding:7% 7% 0;perspective:900px;box-shadow:0 10px 22px rgba(31,45,61,.25)
+  }
+  .lumiere{
+    position:absolute;inset:7% 7% 0;border-radius:999px 999px 0 0 / 46% 46% 0 0;
+    background:radial-gradient(circle at 50% 55%,#fffbe0 0%,#ffe680 45%,#ffc93c 100%)
+  }
+  .battant{
+    position:absolute;inset:7% 7% 0;border-radius:999px 999px 0 0 / 46% 46% 0 0;background:var(--c);
+    transform-origin:left center;transition:transform .7s cubic-bezier(.3,.7,.3,1);
+    display:flex;flex-direction:column;align-items:center;padding:12% 9% 0;
+    box-shadow:inset 0 0 0 4px rgba(255,255,255,.25)
+  }
+  .porte:hover .battant{transform:rotateY(-14deg)}
+  .porte.ouverte .battant{transform:rotateY(-82deg)}
+  .fenetre{width:100%;aspect-ratio:1;border-radius:50% 50% 12px 12px;overflow:hidden;border:4px solid rgba(255,255,255,.85);background:#fff}
+  .fenetre svg{width:100%;height:100%;display:block}
+  .plaque{
+    margin-top:9%;background:#fff;color:var(--encre);border-radius:8px;padding:4px 6px;font-weight:900;
+    font-size:clamp(.68rem,1.8vw,1.05rem);line-height:1.1;width:100%;box-shadow:0 3px 0 rgba(0,0,0,.15)
+  }
+  .poignee{position:absolute;right:10%;top:62%;width:9%;aspect-ratio:1;border-radius:50%;background:#ffd54a;box-shadow:inset -2px -2px 0 #c9a227}
+  .question{margin:8px 0 0;font-size:clamp(.72rem,1.7vw,.98rem);color:var(--encre);font-weight:700;line-height:1.25}
+  .question small{display:block;color:var(--doux);font-weight:400}
+
+  /* Message temporaire */
+  .toast{
+    position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;background:var(--encre);color:#fff;
+    padding:10px 18px;border-radius:12px;font-weight:700;transition:.3s;pointer-events:none;max-width:90%;text-align:center
+  }
+  .toast.visible{opacity:1;transform:translate(-50%,0)}
+
+  /* Petits écrans : le personnage passe au-dessus */
+  @media (max-width:640px){
+    .logo{font-size:1.15rem}
+    .scene{flex-direction:column;align-items:center;justify-content:flex-start;margin:0}
+    .heros svg{width:76px}
+    .ecran-portes .portes{flex-direction:column;align-items:stretch;gap:12px;width:100%}
+    .ecran-portes .bloc-porte{width:100%;flex-direction:row;gap:14px;text-align:left}
+    .ecran-portes .porte{width:118px;flex:0 0 118px}
+    .plaque{font-size:.72rem}
+    .question{font-size:1rem;margin:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="barre">
+    <div class="logo" aria-label="ÉcoMission">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26C6 12 16 5 28 5c0 13-8 22-20 22" fill="#2e9e4f"/><path d="M7 26C12 19 17 14 23 10" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      Éco<b>Mission</b>
+    </div>
+    <div class="outils">
+      <span class="badge" id="badge"></span>
+      <button class="btn-retour" id="retour" type="button">← Retour</button>
+    </div>
+  </header>
+
+  <!-- Écran 1 -->
+  <section class="ecran actif" id="ecran-perso" aria-labelledby="t1">
+    <h1 id="t1">Bienvenue dans ÉcoMission !</h1>
+    <p class="consigne">Écris ton prénom, puis choisis ton personnage.</p>
+    <div class="champ-prenom">
+      <label for="prenom">Ton prénom</label>
+      <input id="prenom" type="text" maxlength="20" autocomplete="off" placeholder="Ex. : Léa, Noah…">
+    </div>
+    <div class="choix-perso">
+      <button class="carte-perso" type="button" data-genre="garcon"><span id="perso-garcon"></span><span>Garçon</span></button>
+      <button class="carte-perso" type="button" data-genre="fille"><span id="perso-fille"></span><span>Fille</span></button>
+    </div>
+  </section>
+
+  <!-- Écran 2 -->
+  <section class="ecran" id="ecran-casquette" aria-labelledby="t2">
+    <h1 id="t2">Prends ta casquette !</h1>
+    <p class="consigne">Bleue : niveau A2. Verte : niveau B1.</p>
+    <div class="scene">
+      <div class="heros" id="heros-2"></div>
+      <div class="table-zone">
+        <div class="casquettes" id="casquettes"></div>
+        <div class="plateau"></div>
+        <div class="pieds"><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Écran 3 -->
+  <section class="ecran ecran-portes" id="ecran-portes" aria-labelledby="t3">
+    <h1 id="t3">Choisis ta mission !</h1>
+    <p class="consigne">Ouvre une porte pour commencer.</p>
+    <div class="scene">
+      <div class="heros" id="heros-3"></div>
+      <div class="portes" id="portes"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   CONFIGURATION — c'est la seule partie à modifier.
+   Collez l'adresse complète de chaque page Wix entre les guillemets.
+   Une adresse vide affiche « Cette mission arrive bientôt ! ».
+   ===================================================================== */
+const CONFIG = {
+  ouvrirDans: "_top",   // "_top" = même onglet (remplace la page Wix) ; "_blank" = nouvel onglet
+  navigation: "lien",   // "lien" (par défaut) ou "velo" (voir le commentaire en tête du fichier)
+  niveaux: {
+    A2: {
+      nom: "A2", couleur: "#1f6fd1", fonce: "#134a8e",
+      pages: {
+        ville:   "",  // ex. "https://votrecompte.wixsite.com/ecomission/a2-ma-ville-verte"
+        dechets: "",  // ex. "https://votrecompte.wixsite.com/ecomission/a2-zero-dechet"
+        nature:  ""   // ex. "https://votrecompte.wixsite.com/ecomission/a2-nature-en-danger"
+      }
+    },
+    B1: {
+      nom: "B1", couleur: "#2e9e4f", fonce: "#1b6b33",
+      pages: {
+        ville:   "",
+        dechets: "",
+        nature:  ""
+      }
+    }
+  },
+  portes: [
+    { id: "ville",   titre: "Ma ville verte",   question: "Comment se déplacer autrement ?",        couleur: "#2e9e4f", fonce: "#1d6b34" },
+    { id: "dechets", titre: "Zéro déchet",      question: "Comment réduire nos déchets au quotidien ?", couleur: "#45bfe6", fonce: "#1f86a8" },
+    { id: "nature",  titre: "Nature en danger", question: "Comment protéger la biodiversité ?",      couleur: "#e04848", fonce: "#a32a2a" }
+  ]
+};
+
+/* =====================================================================
+   ILLUSTRATIONS (SVG originaux)
+   ===================================================================== */
+function casquetteSVG(n, enTete) {
+  // Casquette de face : calotte, bouton, coutures, visière, numéro façon maillot de basket.
+  const g =
+    `<path d="M2 44 Q2 0 48 0 Q94 0 94 44 Z" fill="${n.couleur}"/>` +
+    `<path d="M48 0 Q36 20 30 44 M48 0 Q60 20 66 44" stroke="${n.fonce}" stroke-width="1.5" fill="none" opacity=".55"/>` +
+    `<circle cx="48" cy="2" r="4" fill="${n.fonce}"/>` +
+    `<path d="M-2 42 Q48 64 98 42 Q48 52 -2 42 Z" fill="${n.fonce}"/>` +
+    `<text x="48" y="37" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="26" font-weight="900"
+       fill="#fff" stroke="${n.fonce}" stroke-width="3" paint-order="stroke" letter-spacing="1">${n.nom}</text>`;
+  if (enTete) return `<g transform="translate(52 34)">${g}</g>`;
+  return `<svg viewBox="-6 -8 108 72" role="img" aria-label="Casquette ${n.nom}">${g}</svg>`;
+}
+
+function personnageSVG(genre, niveau) {
+  const peau = "#f1c7a0", cheveux = genre === "fille" ? "#7a4128" : "#3b2a20";
+  const tshirt = genre === "fille" ? "#ff8a5c" : "#ffb938";
+  const label = (genre === "fille" ? "Fille" : "Garçon") + (niveau ? " avec la casquette " + niveau.nom : "");
+  let s = `<svg viewBox="0 0 200 312" role="img" aria-label="${label}">`;
+  if (genre === "fille") s += `<path d="M56 92 Q46 178 80 186 L120 186 Q154 178 144 92 Z" fill="${cheveux}"/>`;
+  // jambes et chaussures
+  s += `<rect x="76" y="220" width="20" height="72" rx="8" fill="#3d5a80"/><rect x="104" y="220" width="20" height="72" rx="8" fill="#3d5a80"/>`;
+  s += `<ellipse cx="83" cy="297" rx="17" ry="8" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><ellipse cx="117" cy="297" rx="17" ry="8" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>`;
+  // bras et mains
+  s += `<rect x="40" y="148" width="20" height="72" rx="10" fill="${tshirt}" transform="rotate(8 50 150)"/>`;
+  s += `<rect x="140" y="148" width="20" height="72" rx="10" fill="${tshirt}" transform="rotate(-8 150 150)"/>`;
+  s += `<circle cx="41" cy="220" r="10" fill="${peau}"/><circle cx="159" cy="220" r="10" fill="${peau}"/>`;
+  // buste, logo feuille
+  s += `<rect x="60" y="140" width="80" height="90" rx="24" fill="${tshirt}"/>`;
+  s += `<path d="M88 196 C88 176 100 168 114 168 C114 184 104 196 88 196 Z" fill="#2e9e4f"/><path d="M90 194 L108 174" stroke="#fff" stroke-width="2"/>`;
+  // cou, oreilles, tête
+  s += `<rect x="90" y="126" width="20" height="20" fill="${peau}"/>`;
+  s += `<circle cx="58" cy="98" r="8" fill="${peau}"/><circle cx="142" cy="98" r="8" fill="${peau}"/>`;
+  s += `<circle cx="100" cy="95" r="42" fill="${peau}"/>`;
+  // cheveux devant
+  s += genre === "fille"
+    ? `<path d="M58 102 Q52 50 100 50 Q148 50 142 102 Q136 72 112 66 Q92 86 64 76 Z" fill="${cheveux}"/>`
+    : `<path d="M58 96 Q56 52 100 50 Q144 52 142 96 Q138 74 120 70 Q100 80 76 70 Q62 76 58 96 Z" fill="${cheveux}"/>`;
+  // visage
+  s += `<circle cx="85" cy="100" r="5" fill="#2b2b2b"/><circle cx="115" cy="100" r="5" fill="#2b2b2b"/>`;
+  s += `<circle cx="86.5" cy="98.5" r="1.6" fill="#fff"/><circle cx="116.5" cy="98.5" r="1.6" fill="#fff"/>`;
+  s += `<circle cx="75" cy="113" r="6" fill="#f59e9e" opacity=".6"/><circle cx="125" cy="113" r="6" fill="#f59e9e" opacity=".6"/>`;
+  s += `<path d="M87 116 Q100 128 113 116" stroke="#8a3b2b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if (niveau) s += casquetteSVG(niveau, true);
+  return s + `</svg>`;
+}
+
+function fenetres(x, y, w, h) { // grille de fenêtres d'un immeuble
+  let s = "";
+  for (let yy = y + 8; yy < y + h - 10; yy += 14)
+    for (let xx = x + 5; xx < x + w - 8; xx += 11) s += `<rect x="${xx}" y="${yy}" width="6" height="8" rx="1" fill="#8fd3ff"/>`;
+  return s;
+}
+function arbre(x, y, r) {
+  return `<rect x="${x - 2}" y="${y}" width="4" height="${r + 6}" fill="#7a5230"/><circle cx="${x}" cy="${y}" r="${r}" fill="#3fae5a"/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 2.4}" fill="#6fd07f"/>`;
+}
+
+const ILLUSTRATIONS = {
+  // Ville verte : toits végétalisés, arbres, tram et piste cyclable
+  ville: () => {
+    let s = `<svg viewBox="0 0 160 160" aria-hidden="true"><rect width="160" height="160" fill="#dff4ff"/>`;
+    s += `<circle cx="134" cy="26" r="13" fill="#ffd54a"/><path d="M0 104 Q40 86 80 100 T160 96 V160 H0 Z" fill="#a8e6a1"/>`;
+    const imm = [[8, 62, 30, 66], [42, 38, 34, 90], [80, 70, 28, 58], [112, 52, 38, 76]];
+    imm.forEach(([x, y, w, h], i) => {
+      s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${i % 2 ? "#f6f1e7" : "#fde7c8"}" stroke="#d9cbb3"/>`;
+      s += `<rect x="${x - 2}" y="${y - 5}" width="${w + 4}" height="6" rx="3" fill="#4caf50"/>`;
+      s += fenetres(x, y, w, h);
+      s += `<circle cx="${x + 7}" cy="${y - 7}" r="5" fill="#3fae5a"/><circle cx="${x + w - 8}" cy="${y - 8}" r="6" fill="#5cc46d"/>`;
+    });
+    s += arbre(40, 116, 9) + arbre(108, 118, 8);
+    s += `<rect y="128" width="160" height="32" fill="#7d8b84"/><rect y="140" width="160" height="7" fill="#4caf50"/>`;
+    s += `<path d="M0 135 H160" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/>`;
+    // tram
+    s += `<rect x="6" y="112" width="58" height="22" rx="6" fill="#2e9e4f"/><path d="M30 112 L36 102 M36 102 H48" stroke="#333" stroke-width="1.5" fill="none"/>`;
+    s += `<rect x="11" y="116" width="10" height="8" rx="1.5" fill="#dff4ff"/><rect x="25" y="116" width="10" height="8" rx="1.5" fill="#dff4ff"/><rect x="39" y="116" width="10" height="8" rx="1.5" fill="#dff4ff"/><rect x="53" y="116" width="8" height="8" rx="1.5" fill="#dff4ff"/>`;
+    // vélo
+    s += `<g stroke="#1f2d3d" stroke-width="2" fill="none"><circle cx="104" cy="148" r="8"/><circle cx="132" cy="148" r="8"/><path d="M104 148 L114 136 L126 136 L132 148 M114 136 L118 148 L126 136 M112 132 H118 M126 136 L124 130 H130"/></g>`;
+    return s + `</svg>`;
+  },
+  // Zéro déchet : trois poubelles de tri, symbole de recyclage, étincelles de propreté
+  dechets: () => {
+    let s = `<svg viewBox="0 0 160 160" aria-hidden="true"><rect width="160" height="160" fill="#e6f7fb"/><rect y="132" width="160" height="28" fill="#cdebf3"/>`;
+    const poubelle = (x, c, icone) =>
+      `<path d="M${x} 82 H${x + 40} L${x + 36} 134 H${x + 4} Z" fill="${c}"/>` +
+      `<rect x="${x - 3}" y="74" width="46" height="9" rx="3" fill="${c}" stroke="rgba(0,0,0,.2)"/>` +
+      `<rect x="${x + 14}" y="69" width="12" height="6" rx="2" fill="${c}" stroke="rgba(0,0,0,.2)"/>` + icone;
+    s += poubelle(8, "#ffc93c",   `<path d="M24 96 h8 l2 6 v20 h-12 v-20 z" fill="#fff"/><rect x="25" y="91" width="6" height="5" fill="#fff"/>`); // bouteille plastique
+    s += poubelle(60, "#3fae5a",  `<path d="M76 92 h8 v8 q6 4 6 12 v14 h-20 v-14 q0 -8 6 -12 z" fill="#fff"/>`); // bocal en verre
+    s += poubelle(112, "#2f7dd1", `<rect x="122" y="94" width="20" height="26" rx="2" fill="#fff"/><path d="M126 101 h12 M126 107 h12 M126 113 h8" stroke="#2f7dd1" stroke-width="2"/>`); // papier
+    // symbole recyclage
+    s += `<g transform="translate(80 36)" fill="none" stroke="#1f86a8" stroke-width="5" stroke-linecap="round">
+            <path d="M-14 8 A16 16 0 0 1 -6 -15"/><path d="M6 -15 A16 16 0 0 1 15 6"/><path d="M8 14 A16 16 0 0 1 -9 14"/></g>
+          <g transform="translate(80 36)" fill="#1f86a8"><path d="M-6 -22 L2 -15 L-7 -9 Z"/><path d="M21 4 L13 11 L10 0 Z"/><path d="M-14 20 L-14 9 L-4 14 Z"/></g>`;
+    // étincelles
+    const etoile = (x, y, r) => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z" fill="#fff" stroke="#8ad8ee" stroke-width="1"/>`;
+    s += etoile(24, 30, 8) + etoile(136, 26, 10) + etoile(146, 60, 6) + etoile(14, 60, 5);
+    return s + `</svg>`;
+  },
+  // Nature en danger : panda et bambous, abeille, tortue marine
+  nature: () => {
+    let s = `<svg viewBox="0 0 160 160" aria-hidden="true"><rect width="160" height="160" fill="#eaf8df"/>`;
+    // bambous
+    [12, 26, 140].forEach((x, i) => {
+      s += `<rect x="${x}" y="0" width="7" height="122" fill="#6cbf4a"/>`;
+      for (let y = 18 + i * 6; y < 120; y += 26) s += `<rect x="${x - 1}" y="${y}" width="9" height="3" fill="#4a9a32"/><path d="M${x + 7} ${y} q12 -8 20 -4 q-10 6 -20 4z" fill="#7fd05a"/>`;
+    });
+    // eau et tortue marine
+    s += `<path d="M0 118 Q20 112 40 118 T80 118 T120 118 T160 118 V160 H0 Z" fill="#4fb3e8"/>`;
+    s += `<g transform="translate(106 140)"><ellipse cx="-20" cy="-2" rx="9" ry="4" fill="#7cc576" transform="rotate(-25 -20 -2)"/><ellipse cx="18" cy="-2" rx="9" ry="4" fill="#7cc576" transform="rotate(25 18 -2)"/>
+          <ellipse cx="0" cy="0" rx="17" ry="11" fill="#3f8f4a"/><path d="M-10 -2 L0 -8 L10 -2 L0 5 Z" fill="#5fae5a"/><circle cx="-23" cy="-6" r="6" fill="#7cc576"/><circle cx="-25" cy="-7" r="1.2" fill="#1f2d3d"/></g>`;
+    // panda
+    s += `<g transform="translate(70 80)">
+            <ellipse cx="0" cy="26" rx="26" ry="22" fill="#fff" stroke="#1f2d3d" stroke-width="2"/>
+            <ellipse cx="-22" cy="22" rx="8" ry="13" fill="#1f2d3d" transform="rotate(25 -22 22)"/><ellipse cx="22" cy="22" rx="8" ry="13" fill="#1f2d3d" transform="rotate(-25 22 22)"/>
+            <circle cx="-17" cy="-17" r="8" fill="#1f2d3d"/><circle cx="17" cy="-17" r="8" fill="#1f2d3d"/>
+            <circle cx="0" cy="-2" r="22" fill="#fff" stroke="#1f2d3d" stroke-width="2"/>
+            <ellipse cx="-8" cy="-4" rx="5" ry="7" fill="#1f2d3d" transform="rotate(30 -8 -4)"/><ellipse cx="8" cy="-4" rx="5" ry="7" fill="#1f2d3d" transform="rotate(-30 8 -4)"/>
+            <circle cx="-7" cy="-5" r="1.8" fill="#fff"/><circle cx="7" cy="-5" r="1.8" fill="#fff"/>
+            <ellipse cx="0" cy="5" rx="3.5" ry="2.5" fill="#1f2d3d"/><path d="M-4 10 Q0 13 4 10" stroke="#1f2d3d" stroke-width="1.5" fill="none"/></g>`;
+    // abeille
+    s += `<path d="M78 34 q10 -14 22 -6 t22 -4" stroke="#1f2d3d" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>`;
+    s += `<g transform="translate(126 26)"><ellipse cx="-3" cy="-8" rx="6" ry="8" fill="#fff" opacity=".9" stroke="#9bd"/><ellipse cx="5" cy="-8" rx="6" ry="8" fill="#fff" opacity=".9" stroke="#9bd"/>
+          <ellipse cx="0" cy="0" rx="12" ry="8" fill="#ffc93c"/><path d="M-3 -7 v14 M4 -7 v14" stroke="#1f2d3d" stroke-width="3"/><circle cx="12" cy="0" r="5" fill="#1f2d3d"/></g>`;
+    return s + `</svg>`;
+  }
+};
+
+/* =====================================================================
+   LOGIQUE DE L'ANIMATION
+   ===================================================================== */
+const etat = { genre: null, niveau: null, prenom: "", ecran: "ecran-perso" };
+// Le prénom reste dans le navigateur : il n'est ni enregistré ni envoyé à Wix.
+function nettoyerPrenom(v) {
+  v = (v || "").replace(/[^\p{L}\p{M}' -]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20);
+  return v ? v.charAt(0).toUpperCase() + v.slice(1) : "";
+}
+function heros(id, niveau) {
+  $(id).innerHTML = personnageSVG(etat.genre, niveau) + `<span class="prenom-tag"></span>`;
+  $(id).querySelector(".prenom-tag").textContent = etat.prenom;
+}
+function personnaliserTitres() {
+  const p = etat.prenom;
+  $("t2").textContent = p ? `Bravo, ${p} ! Prends ta casquette.` : "Prends ta casquette !";
+  $("t3").textContent = p ? `${p}, choisis ta mission !` : "Choisis ta mission !";
+}
+const $ = (id) => document.getElementById(id);
+
+function montrer(id) {
+  document.querySelectorAll(".ecran").forEach(e => e.classList.toggle("actif", e.id === id));
+  etat.ecran = id;
+  $("retour").classList.toggle("visible", id !== "ecran-perso");
+  const b = $("badge");
+  if (id === "ecran-portes" && etat.niveau) {
+    b.textContent = "Niveau " + etat.niveau.nom; b.style.background = etat.niveau.couleur; b.classList.add("visible");
+  } else b.classList.remove("visible");
+  const titre = document.querySelector("#" + id + " h1"); if (titre) { titre.tabIndex = -1; titre.focus({ preventScroll: true }); }
+}
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("visible");
+  clearTimeout(toast.minuteur); toast.minuteur = setTimeout(() => t.classList.remove("visible"), 2600);
+}
+
+function naviguer(url) {
+  if (CONFIG.navigation === "velo" && window.parent !== window) {
+    window.parent.postMessage({ type: "ecomission-nav", url }, "*");
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = url; a.target = CONFIG.ouvrirDans;
+  if (CONFIG.ouvrirDans === "_blank") a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+// Écran 1
+$("perso-garcon").innerHTML = personnageSVG("garcon");
+$("perso-fille").innerHTML = personnageSVG("fille");
+document.querySelectorAll(".carte-perso").forEach(btn => btn.addEventListener("click", () => {
+  etat.genre = btn.dataset.genre;
+  etat.prenom = nettoyerPrenom($("prenom").value);
+  personnaliserTitres();
+  preparerCasquettes();
+  montrer("ecran-casquette");
+}));
+
+// Écran 2
+function preparerCasquettes() {
+  heros("heros-2");
+  const zone = $("casquettes"); zone.innerHTML = "";
+  Object.values(CONFIG.niveaux).forEach(n => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "casquette";
+    b.setAttribute("aria-label", "Prendre la casquette " + (n.nom === "A2" ? "bleue" : "verte") + ", niveau " + n.nom);
+    b.innerHTML = casquetteSVG(n) + `<span class="etiquette" style="color:${n.fonce}">Niveau ${n.nom}</span>`;
+    b.addEventListener("click", () => choisirNiveau(n, b));
+    zone.appendChild(b);
+  });
+}
+function choisirNiveau(n, bouton) {
+  if (etat.verrou) return; etat.verrou = true;
+  etat.niveau = n;
+  bouton.classList.add("prise");
+  setTimeout(() => {
+    heros("heros-2", n); const h = $("heros-2");
+    h.classList.remove("saute"); void h.offsetWidth; h.classList.add("saute");
+  }, 450);
+  setTimeout(() => { preparerPortes(); montrer("ecran-portes"); etat.verrou = false; }, 1300);
+}
+
+// Écran 3
+function preparerPortes() {
+  heros("heros-3", etat.niveau);
+  const zone = $("portes"); zone.innerHTML = "";
+  CONFIG.portes.forEach((p, i) => {
+    const bloc = document.createElement("div"); bloc.className = "bloc-porte";
+    bloc.innerHTML =
+      `<button type="button" class="porte" style="--c:${p.couleur};--c-fonce:${p.fonce}" aria-label="Porte ${i + 1} : ${p.titre}. ${p.question}">
+         <span class="lumiere"></span>
+         <span class="battant"><span class="fenetre">${ILLUSTRATIONS[p.id]()}</span><span class="plaque">${p.titre}</span><span class="poignee"></span></span>
+       </button>
+       <p class="question"><small>Porte ${i + 1}</small>${p.question}</p>`;
+    bloc.querySelector(".porte").addEventListener("click", (e) => ouvrirPorte(p, e.currentTarget));
+    zone.appendChild(bloc);
+  });
+}
+function ouvrirPorte(p, porte) {
+  const url = (etat.niveau.pages[p.id] || "").trim();
+  porte.classList.add("ouverte");
+  if (!url) {
+    toast("Cette mission arrive bientôt !");
+    setTimeout(() => porte.classList.remove("ouverte"), 1200);
+    return;
+  }
+  setTimeout(() => naviguer(url), 750);
+}
+
+// Bouton retour
+$("retour").addEventListener("click", () => {
+  if (etat.ecran === "ecran-portes") { preparerCasquettes(); montrer("ecran-casquette"); }
+  else montrer("ecran-perso");
+});
+</script>
+</body>
+</html>
